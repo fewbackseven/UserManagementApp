@@ -12,6 +12,7 @@
 
     <!-- Add these routes -->
     <TabBar>
+        <ShellContent Title="Locations" Route="LocationsPage" ContentTemplate="{DataTemplate views:LocationsPage}" />
         <ShellContent Title="Home" Route="HomePage" ContentTemplate="{DataTemplate views:HomePage}" />
         <ShellContent Title="Profile" Route="ProfilePage" ContentTemplate="{DataTemplate views:ProfilePage}" />
     </TabBar>

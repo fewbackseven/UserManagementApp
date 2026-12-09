@@ -10,6 +10,7 @@
         <Entry Placeholder="Username" Text="{Binding UserName}" />
         <Entry Placeholder="Password" Text="{Binding Password}" IsPassword="True" />
         <Button Text="Register" Command="{Binding RegisterCommand}" />
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
     </VerticalStackLayout>
 </ContentPage>

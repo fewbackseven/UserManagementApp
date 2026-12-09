@@ -8,11 +8,12 @@ namespace UserManagementApp.Models
         [JsonPropertyName("email")]
         [Required(ErrorMessage = "Email is required")]
         [EmailAddress(ErrorMessage = "Invalid email format")]       
+        [StringLength(254, ErrorMessage = "Email must be 254 characters or fewer")]
         public string? Email { get; set; }
 
         [JsonPropertyName("password")]
         [Required(ErrorMessage = "Password is required")]
-        [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
+        [StringLength(128, ErrorMessage = "Password must be 128 characters or fewer")]
         public string? Password { get; set; }
 
     }

@@ -1,71 +1,125 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
 using UserManagementApp.Models;
 
-namespace UserManagementApp.Services
+namespace UserManagementApp.Services;
+
+public sealed class UserProfileService : IUserProfileService
 {
-    public class UserProfileService : IUserProfileService
+    private readonly HttpClient _httpClient;
+    private readonly IAuthService _authService;
+    private readonly ILogger<UserProfileService> _logger;
+
+    public UserProfileService(
+        HttpClient httpClient,
+        IAuthService authService,
+        ILogger<UserProfileService> logger)
     {
-        private readonly HttpClient _httpClient;
+        _httpClient = httpClient;
+        _authService = authService;
+        _logger = logger;
+    }
 
-        public UserProfileService(HttpClient httpClient)
+    public async Task<UserProfileResponse?> GetUserProfileAsync(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
         {
-            _httpClient = httpClient;
+            return null;
         }
 
-        private async Task AddAuthHeaderAsync()
+        var request = await CreateAuthorizedRequestAsync(
+            HttpMethod.Get,
+            $"api/userprofile/email/{Uri.EscapeDataString(email)}");
+        if (request is null)
         {
-            var token = await SecureStorage.GetAsync("access_token");
-            if (!string.IsNullOrEmpty(token))
-            {
-                _httpClient.DefaultRequestHeaders.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-            }
+            return null;
         }
 
-        public async Task<UserProfileResponse?> GetUserProfileAsync(string email)
+        try
         {
-            try
+            using (request)
+            using (var response = await _httpClient.SendAsync(request))
             {
-                await AddAuthHeaderAsync();
-                return await _httpClient.GetFromJsonAsync<UserProfileResponse>($"/api/userprofile/email/{email}");
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return null;
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadFromJsonAsync<UserProfileResponse>();
             }
         }
-
-        public async Task<bool> CreateUserProfileAsync(UserProfileRequest profile)
+        catch (HttpRequestException ex)
         {
-            try
+            _logger.LogWarning(ex, "Unable to retrieve the user profile.");
+            return null;
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "The user profile API returned an invalid response.");
+            return null;
+        }
+    }
+
+    public async Task<bool> CreateUserProfileAsync(UserProfileRequest profile)
+    {
+        var request = await CreateAuthorizedRequestAsync(HttpMethod.Post, "api/userprofile");
+        if (request is null)
+        {
+            return false;
+        }
+
+        request.Content = JsonContent.Create(profile);
+        try
+        {
+            using (request)
+            using (var response = await _httpClient.SendAsync(request))
             {
-                //TO DO: Create profile not used
-                var response = await _httpClient.PostAsJsonAsync("api/userprofile/", profile);
                 return response.IsSuccessStatusCode;
             }
-            catch
-            {
-                return false;
-            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Unable to create the user profile.");
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateUserProfileAsync(string id, UserProfileRequest profile)
+    {
+        var request = await CreateAuthorizedRequestAsync(
+            HttpMethod.Put,
+            $"api/userprofile/{Uri.EscapeDataString(id)}");
+        if (request is null)
+        {
+            return false;
         }
 
-        public async Task<bool> UpdateUserProfileAsync(string Id, UserProfileRequest profile)
+        request.Content = JsonContent.Create(profile);
+        try
         {
-            try
+            using (request)
+            using (var response = await _httpClient.SendAsync(request))
             {
-                await AddAuthHeaderAsync();
-                var json = JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true});
-                var response = await _httpClient.PutAsJsonAsync($"api/userprofile/{Id}", profile);
                 return response.IsSuccessStatusCode;
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return false;
-            }
         }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Unable to update the user profile.");
+            return false;
+        }
+    }
+
+    private async Task<HttpRequestMessage?> CreateAuthorizedRequestAsync(
+        HttpMethod method,
+        string requestUri)
+    {
+        var accessToken = await _authService.GetValidAccessTokenAsync();
+        if (string.IsNullOrWhiteSpace(accessToken))
+        {
+            return null;
+        }
+
+        var request = new HttpRequestMessage(method, requestUri);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return request;
     }
 }

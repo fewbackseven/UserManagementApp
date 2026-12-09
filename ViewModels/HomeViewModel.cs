@@ -137,17 +137,15 @@ namespace UserManagementApp.ViewModels
        
         public async Task LogOutAsync()
         {
-            var refreshToken = await SecureStorage.GetAsync("refresh_token");
-            var logOutRequest = new LogoutRequest { RefreshToken = refreshToken };
+            var isLoggedOut = await _authService.LogoutAsync();
+            await Shell.Current.GoToAsync("///LoginPage");
 
-            bool isLoggedOut = await _authService.LogoutAsync(logOutRequest);
-            if (isLoggedOut)
+            if (!isLoggedOut)
             {
-                await Shell.Current.GoToAsync("///LoginPage");
-            }
-            else
-            {
-                await _alertService.ShowAlertAsync("Error!", "Failed to Logout!", "OK");
+                await _alertService.ShowAlertAsync(
+                    "Signed out",
+                    "You are signed out on this device, but the server could not revoke the session.",
+                    "OK");
             }
 
         }    

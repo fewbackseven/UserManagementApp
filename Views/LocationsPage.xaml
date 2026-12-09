@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="UserManagementApp.Views.LocationsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Locations">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0"
+                             Padding="12"
+                             Spacing="8">
+            <Label Text="Shared locations"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Refresh"
+                        Clicked="OnRefreshClicked" />
+                <Button Text="Mark a location"
+                        IsVisible="{Binding IsAdmin}"
+                        Clicked="OnAddLocationClicked" />
+                <Button Text="Cancel placement"
+                        IsVisible="{Binding IsAddingLocation}"
+                        Clicked="OnCancelPlacementClicked" />
+                <Button Text="Sign in"
+                        IsVisible="{Binding ShowAuthenticationActions}"
+                        Clicked="OnSignInClicked" />
+                <Button Text="Register"
+                        IsVisible="{Binding ShowAuthenticationActions}"
+                        Clicked="OnRegisterClicked" />
+            </HorizontalStackLayout>
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}" />
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   IsVisible="{Binding HasError}" />
+            <Label Text="No locations are marked in this map area yet."
+                   TextColor="Gray"
+                   IsVisible="{Binding ShowEmptyState}" />
+            <Label Text="Tap the map to place the marker."
+                   TextColor="Gray"
+                   IsVisible="{Binding IsAddingLocation}" />
+        </VerticalStackLayout>
+        <Grid x:Name="MapHost"
+              Grid.Row="1" />
+    </Grid>
+</ContentPage>

@@ -1,13 +1,5 @@
-﻿using System.Text.Json.Serialization;
-
 namespace UserManagementApp.Models
 {
-    public class LogoutRequest
-    {
-        [JsonPropertyName("refreshToken")]
-        public string? RefreshToken { get; set; }
-    }
-
     public class Category
     {
         public string Name { get; set; }
