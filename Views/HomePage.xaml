@@ -10,7 +10,6 @@
             <!-- Search Bar -->
             <SearchBar Placeholder="Search for restaurant or dish"
                  Text="{Binding SearchText}"
-                 SearchCommand="{Binding RefreshFilter}"
                  />
 
             <!-- Category Tabs -->

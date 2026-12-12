@@ -35,6 +35,8 @@ namespace UserManagementApp.ViewModels
             {
                 if (_selectedCategory == value) return;
                 _selectedCategory = value;
+                foreach (var category in Categories)
+                    category.IsSelected = category == value;
                 OnPropertyChanged();
                 RefreshFilter();
             }

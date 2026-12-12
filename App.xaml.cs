@@ -16,7 +16,7 @@ namespace UserManagementApp
         }
 
 
-        protected override Window CreateWindow(IActivationState activationState)
+        protected override Window CreateWindow(IActivationState? activationState)
         {
             var window = new Window(new ContentPage()); // Temporary placeholder
             _ = InitializeAppAsync(window);

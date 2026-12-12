@@ -7,6 +7,9 @@
     <Application.Resources>
 
         <ResourceDictionary>
+            <local:BoolToColorConverter x:Key="BoolToColorConverter" />
+            <local:NullToBoolConverter x:Key="NullToBoolConverter" />
+            <local:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
 
             <Style x:Key="TagFrameStyle" TargetType="Frame">
                 <Setter Property="Padding" Value="4,2"/>
