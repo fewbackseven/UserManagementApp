@@ -41,7 +41,7 @@
 
             <!-- Identity -->
             <Entry Placeholder="Aadhaar Number" Text="{Binding AadhaarNumber}" />
-            <Entry Placeholder="PAN Number" Text="{Binding PANNumber}" />
+            <Entry Placeholder="PAN Number" Text="{Binding PanNumber}" />
 
             <!-- Preferences -->
             <Entry Placeholder="Profile Picture URL" Text="{Binding ProfilePictureUrl}" />
